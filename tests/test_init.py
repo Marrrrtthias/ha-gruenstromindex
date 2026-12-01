@@ -18,7 +18,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 
-from .conftest import ZIP_CODE, entity_id_for
+from .conftest import NOW, ZIP_CODE, entity_id_for
 
 
 async def test_setup_and_unload(
@@ -85,7 +85,11 @@ async def test_failed_refresh_keeps_forecast(
     await hass.async_block_till_done()
 
     assert aioclient_mock.call_count == 1
-    assert hass.states.get(entity_id).state == "74.1"
+    state = hass.states.get(entity_id)
+    assert state.state == "74.1"
+    # The failure stays visible although the old forecast is still used.
+    assert state.attributes["refresh_error"] == ("HTTP 500 from GrünstromIndex API")
+    assert state.attributes["forecast_fetched"] == NOW
 
 
 async def test_failed_refresh_with_stale_forecast(
@@ -105,3 +109,22 @@ async def test_failed_refresh_with_stale_forecast(
     await hass.async_block_till_done()
 
     assert hass.states.get(entity_id).state == STATE_UNAVAILABLE
+
+
+async def test_forecast_running_out_makes_sensors_unavailable(
+    hass: HomeAssistant,
+    init_integration: MockConfigEntry,
+    mock_api: AiohttpClientMocker,
+    frozen_now: Any,
+) -> None:
+    """A forecast that no longer covers the present is not shown as unknown.
+
+    The API keeps answering, but with the same recorded forecast, which ends
+    2026-12-05 23:00 UTC.
+    """
+    frozen_now.move_to("2026-12-06 01:00:00+00:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    for key in ("gsi", "co2_g_standard", "greenest_hour"):
+        assert hass.states.get(entity_id_for(hass, key)).state == STATE_UNAVAILABLE

@@ -30,6 +30,8 @@ if TYPE_CHECKING:
 PARALLEL_UPDATES = 0
 
 ATTR_FORECAST = "forecast"
+ATTR_FETCHED = "forecast_fetched"
+ATTR_REFRESH_ERROR = "refresh_error"
 CO2_UNIT = "gCO2eq/kWh"
 
 
@@ -112,7 +114,7 @@ class GruenstromIndexSensor(
     _attr_attribution = ATTRIBUTION
     _attr_has_entity_name = True
     # The forecast list changes every hour; keep it out of the database.
-    _unrecorded_attributes = frozenset({ATTR_FORECAST})
+    _unrecorded_attributes = frozenset({ATTR_FORECAST, ATTR_FETCHED})
 
     def __init__(
         self,
@@ -123,7 +125,7 @@ class GruenstromIndexSensor(
         super().__init__(coordinator)
         self.entity_description = description
         entry = coordinator.config_entry
-        self._attr_unique_id = f"{entry.unique_id}_{description.key}"
+        self._attr_unique_id = f"{entry.entry_id}_{description.key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
@@ -140,13 +142,22 @@ class GruenstromIndexSensor(
 
     @property
     @override
+    def available(self) -> bool:
+        """Unavailable once the forecast no longer covers the current hour."""
+        return (
+            super().available
+            and self.coordinator.data.hour_at(dt_util.utcnow()) is not None
+        )
+
+    @property
+    @override
     def extra_state_attributes(self) -> dict[str, Any] | None:
         if not self.entity_description.with_forecast:
             return None
+        coordinator = self.coordinator
         now = dt_util.utcnow()
         return {
-            ATTR_FORECAST: [
-                {"start": hour.start.isoformat(), "gsi": hour.gsi}
-                for hour in self.coordinator.data.upcoming(now)
-            ]
+            ATTR_FORECAST: [hour.as_dict() for hour in coordinator.data.upcoming(now)],
+            ATTR_FETCHED: coordinator.last_fetched,
+            ATTR_REFRESH_ERROR: coordinator.last_error,
         }

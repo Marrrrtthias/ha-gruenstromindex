@@ -9,7 +9,7 @@ from custom_components.gruenstromindex.sensor import GruenstromIndexSensor
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from .conftest import TITLE, entity_id_for
+from .conftest import NOW, TITLE, entity_id_for
 
 
 async def test_gsi_sensor(
@@ -21,10 +21,19 @@ async def test_gsi_sensor(
     assert state.state == "75.0"
     assert state.attributes["friendly_name"] == TITLE
     assert state.attributes["attribution"] == ATTRIBUTION
+    assert state.attributes["forecast_fetched"] == NOW
+    assert state.attributes["refresh_error"] is None
     forecast = state.attributes["forecast"]
     assert len(forecast) == 107
-    assert forecast[0] == {"start": "2026-12-01T12:00:00+00:00", "gsi": 75.0}
-    assert forecast[-1] == {"start": "2026-12-05T22:00:00+00:00", "gsi": 35.1}
+    assert forecast[0] == {
+        "start": "2026-12-01T12:00:00+00:00",
+        "end": "2026-12-01T13:00:00+00:00",
+        "gsi": 75.0,
+        "co2_g_standard": 107,
+        "co2_g_oekostrom": 20,
+    }
+    assert forecast[-1]["start"] == "2026-12-05T22:00:00+00:00"
+    assert forecast[-1]["gsi"] == 35.1
 
 
 async def test_co2_sensor(
@@ -58,4 +67,7 @@ async def test_green_power_co2_sensor_disabled_by_default(
 
 def test_forecast_attribute_is_not_recorded() -> None:
     """The forecast list is excluded from the recorder."""
-    assert "forecast" in GruenstromIndexSensor._unrecorded_attributes
+    assert {
+        "forecast",
+        "forecast_fetched",
+    } <= GruenstromIndexSensor._unrecorded_attributes

@@ -29,7 +29,7 @@ Home Assistant configuration and restart Home Assistant.
 | Field | Description |
 |-------|-------------|
 | Postcode | German postcode with five digits. |
-| Token (optional) | A free token from [console.corrently.io](https://console.corrently.io/). Recommended: the provider is phasing out requests without a token. The setup dialog links there too. |
+| Token (optional) | A free token from [console.corrently.io](https://console.corrently.io/). Recommended: the provider has announced it will phase out requests without a token. The setup dialog links there too. |
 
 Postcode and token can be changed later with **Reconfigure**. Each postcode is its own entry.
 
@@ -40,10 +40,10 @@ forecast for as long as that still covers the current hour.
 
 | Entity | Description |
 |--------|-------------|
-| GrünstromIndex | Index of the current hour, 0 (little green power) to 100 (much green power). The attribute `forecast` lists the upcoming hours; it is not stored in the recorder database. |
+| GrünstromIndex | Index of the current hour, 0 (little green power) to 100 (much green power). The attribute `forecast` lists the current and all upcoming hours with `start`, `end`, `gsi`, `co2_g_standard` and `co2_g_oekostrom`; it is not stored in the recorder database. |
 | CO2 standard power | CO2 emissions of standard grid power in the current hour, in gCO2eq/kWh. |
 | CO2 green power tariff | CO2 emissions of a green power tariff in the current hour. Disabled by default. |
-| Greenest hour | Start of the greenest hour within the next 24 hours. |
+| Greenest hour | Start of the greenest hour within the next 24 hours. When the current hour is the greenest, this is the start of the current hour, so it can lie up to an hour in the past. |
 
 ## Action `gruenstromindex.get_best_hours`
 
@@ -54,13 +54,14 @@ GrünstromIndex sensor.
 
 | Field | Description |
 |-------|-------------|
-| `duration` | Required. How long the load needs to run. Rounded up to whole hours. |
+| `duration` | Required. How long the load needs to run. |
 | `horizon` | How far ahead to look, 1 to 96 hours. Default: 24 hours. |
 | `config_entry` | The postcode entry. Can be left out when only one is configured. |
 
-The best hours are the `duration` hours with the highest index that start within the
-horizon, counting the current hour. They need not be consecutive. On a tie the earlier hour
-wins. The current hour counts as a full hour even when part of it has passed.
+Candidates are the current hour and every hour that starts within the horizon. Hours are
+taken from the highest index down until the time left in them covers `duration`; the current
+hour only counts with the time remaining in it. The hours need not be consecutive. On a tie
+the earlier hour wins. A duration of zero selects no hours.
 
 Response for a duration of 90 minutes:
 
@@ -82,10 +83,20 @@ hours:
 ### Example: charge the car in the greenest hours
 
 ```yaml
+- variables:
+    charge_minutes: "{{ states('sensor.car_estimated_charge_duration') }}"
+# Without an estimate, charge right away instead of waiting for a window.
+- if:
+    - "{{ not is_number(charge_minutes) }}"
+  then:
+    - action: switch.turn_on
+      target:
+        entity_id: switch.wallbox
+    - stop: "No charging time estimate"
 - action: gruenstromindex.get_best_hours
   data:
     duration:
-      minutes: "{{ states('sensor.car_estimated_charge_duration') | int(0) }}"
+      minutes: "{{ charge_minutes | int }}"
     horizon:
       hours: 12
   response_variable: gsi
@@ -119,7 +130,8 @@ python3.14 -m venv .venv
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
 
-The tests never call the API. They run against a recorded response for postcode 67655 in
-`tests/fixtures`, with time frozen inside that forecast, and the test plugin blocks network
-sockets. To record a fresh response, run `python scripts/record_fixtures.py`, then update the
+The tests never call the API. They run against recorded responses in `tests/fixtures`:
+postcode 67655 for nearly all tests, with time frozen inside that forecast, and 71254 for
+switching an entry to another postcode. The test plugin blocks network sockets. To record
+fresh responses, run `python scripts/record_fixtures.py 67655 71254`, then update the
 expected values in the tests.

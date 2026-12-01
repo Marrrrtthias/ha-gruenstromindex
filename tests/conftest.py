@@ -89,9 +89,13 @@ async def init_integration(
 
 
 def entity_id_for(hass: HomeAssistant, key: str) -> str:
-    """Return the entity ID of a sensor by its description key."""
+    """Return the entity ID of a sensor by its description key.
+
+    Works when exactly one GrünstromIndex entry is configured.
+    """
+    (entry,) = hass.config_entries.async_entries(DOMAIN)
     entity_id = er.async_get(hass).async_get_entity_id(
-        "sensor", DOMAIN, f"{ZIP_CODE}_{key}"
+        "sensor", DOMAIN, f"{entry.entry_id}_{key}"
     )
     assert entity_id is not None
     return entity_id

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import probatio
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import (
@@ -69,7 +70,7 @@ async def test_get_best_hours_with_horizon(
 
     The entry can be left out when only one is configured.
     """
-    response = await _call(hass, {"duration": "02:00:00", "horizon": {"hours": 3}})
+    response = await _call(hass, {"duration": "01:30:00", "horizon": {"hours": 3}})
 
     assert response["now_in_window"] is True
     assert [hour["start"] for hour in response["hours"]] == [
@@ -82,8 +83,9 @@ async def test_get_best_hours_requires_duration(
     hass: HomeAssistant, init_integration: MockConfigEntry
 ) -> None:
     """The duration is required."""
-    with pytest.raises(Exception, match="duration"):
+    with pytest.raises(probatio.Invalid) as err:
         await _call(hass, {})
+    assert err.value.path == ["duration"]
 
 
 @pytest.mark.parametrize("horizon", [{"hours": 97}, {"minutes": 30}])
@@ -91,8 +93,9 @@ async def test_get_best_hours_rejects_horizon(
     hass: HomeAssistant, init_integration: MockConfigEntry, horizon: dict
 ) -> None:
     """The horizon must lie between one and 96 hours."""
-    with pytest.raises(Exception, match="horizon"):
+    with pytest.raises(probatio.Invalid) as err:
         await _call(hass, {"duration": {"hours": 1}, "horizon": horizon})
+    assert err.value.path == ["horizon"]
 
 
 async def test_get_best_hours_entry_not_loaded(

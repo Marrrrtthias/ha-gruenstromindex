@@ -21,7 +21,7 @@
           "api_token": "Optional, but recommended. Leave empty to request without a token.",
           "zip_code": "German postcode the forecast is made for."
         },
-        "description": "Change the postcode or the token.\n\n**Token:** The provider is phasing out requests without a token. Create a free token at [console.corrently.io]({token_url}) and enter it below."
+        "description": "Change the postcode or the token.\n\n**Token:** The provider has announced it will phase out requests without a token. Create a free token at [console.corrently.io]({token_url}) and enter it below."
       },
       "user": {
         "data": {
@@ -32,7 +32,7 @@
           "api_token": "Optional, but recommended. Leave empty to request without a token.",
           "zip_code": "German postcode the forecast is made for."
         },
-        "description": "The GrünstromIndex forecasts how much green power the grid carries at a postcode, hour by hour, about three days ahead.\n\n**Token:** The provider is phasing out requests without a token. Create a free token at [console.corrently.io]({token_url}) and enter it below."
+        "description": "The GrünstromIndex forecasts how much green power the grid carries at a postcode, hour by hour, about three days ahead.\n\n**Token:** The provider has announced it will phase out requests without a token. Create a free token at [console.corrently.io]({token_url}) and enter it below."
       }
     }
   },
@@ -63,7 +63,7 @@
           "name": "Postcode"
         },
         "duration": {
-          "description": "How long the load needs to run, e.g. a car's charging time. Rounded up to whole hours.",
+          "description": "How long the load needs to run, e.g. a car's charging time.",
           "name": "Duration"
         },
         "horizon": {

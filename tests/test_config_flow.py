@@ -18,13 +18,17 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_API_TOKEN
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from .conftest import TITLE, ZIP_CODE, load_json
+from .conftest import TITLE, ZIP_CODE, entity_id_for, load_json
 
 
 @pytest.fixture(autouse=True)
-def no_setup() -> Any:
-    """Do not set up the entry once it is created."""
+def no_setup(request: pytest.FixtureRequest) -> Any:
+    """Do not set up the entry once it is created, unless marked real_setup."""
+    if request.node.get_closest_marker("real_setup"):
+        yield None
+        return
     with patch(
         "custom_components.gruenstromindex.async_setup_entry", return_value=True
     ) as mock_setup:
@@ -216,3 +220,44 @@ async def test_reconfigure_to_configured_zip_code(
     assert result["reason"] == "already_configured"
     assert other.data == {CONF_ZIP_CODE: "71254"}
     assert aioclient_mock.call_count == 0
+
+
+@pytest.mark.real_setup
+async def test_reconfigure_to_other_zip_code(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_api: AiohttpClientMocker,
+    frozen_now: Any,
+) -> None:
+    """A new postcode renames the entry; the entities keep their IDs."""
+    mock_api.get(
+        API_URL, params={"zip": "71254"}, json=load_json("prediction_71254.json")
+    )
+    mock_config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+    entity_id = entity_id_for(hass, "gsi")
+
+    result = await mock_config_entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_ZIP_CODE: "71254"}
+    )
+    await hass.async_block_till_done()
+
+    assert result["reason"] == "reconfigure_successful"
+    assert mock_config_entry.unique_id == "71254"
+    assert mock_config_entry.title == "GrünstromIndex 71254 Ditzingen"
+    assert mock_config_entry.data == {CONF_ZIP_CODE: "71254"}
+    assert entity_id_for(hass, "gsi") == entity_id
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, mock_config_entry.entry_id), mock_config_entry.entry_id
+    )
+    assert device.name == "GrünstromIndex 71254 Ditzingen"
+    assert (
+        len(
+            er.async_entries_for_config_entry(
+                er.async_get(hass), mock_config_entry.entry_id
+            )
+        )
+        == 4
+    )

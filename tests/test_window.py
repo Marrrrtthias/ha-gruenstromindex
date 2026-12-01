@@ -31,16 +31,17 @@ def utc(day: int, hour: int) -> datetime:
     [
         # The single greenest hour within 24 h is tomorrow 11:00 (86.5).
         (timedelta(hours=1), [utc(2, 11)], False, 86.5),
-        # 90 minutes round up to two hours: the two 86.5 hours.
+        # 90 minutes take the two 86.5 hours.
         (timedelta(minutes=90), [utc(2, 11), utc(2, 12)], False, 86.5),
         (timedelta(hours=3), [utc(2, 10), utc(2, 11), utc(2, 12)], False, 85.8),
-        # The fifth place is a tie at 75.0 between now (12:00) and tomorrow
-        # 08:00; the earlier hour wins, so charging starts right away.
+        # After the four best hours, the next is a tie at 75.0 between now
+        # (12:00) and tomorrow 08:00; the earlier hour wins. Only 30 minutes are
+        # left of it, so 4.5 h do not cover 5 h and tomorrow 08:00 is added too.
         (
             timedelta(hours=5),
-            [utc(1, 12), utc(2, 9), utc(2, 10), utc(2, 11), utc(2, 12)],
+            [utc(1, 12), utc(2, 8), utc(2, 9), utc(2, 10), utc(2, 11), utc(2, 12)],
             True,
-            82.8,
+            81.5,
         ),
     ],
 )
@@ -63,7 +64,19 @@ def test_greenest_hours(
 def test_horizon_limits_candidates(forecast: Forecast) -> None:
     """With a 3 h horizon only the hours starting before 15:30 count."""
     result = find_greenest_hours(
-        forecast.hours, NOW, timedelta(hours=2), timedelta(hours=3)
+        forecast.hours, NOW, timedelta(minutes=90), timedelta(hours=3)
+    )
+
+    assert [hour.start for hour in result.hours] == [utc(1, 12), utc(1, 13)]
+    assert result.now_in_window is True
+
+
+def test_current_hour_counts_with_remaining_time(forecast: Forecast) -> None:
+    """Two minutes before the hour ends, the next hour is needed as well."""
+    late = datetime(2026, 12, 1, 12, 58, tzinfo=UTC)
+
+    result = find_greenest_hours(
+        forecast.hours, late, timedelta(hours=1), timedelta(hours=1)
     )
 
     assert [hour.start for hour in result.hours] == [utc(1, 12), utc(1, 13)]

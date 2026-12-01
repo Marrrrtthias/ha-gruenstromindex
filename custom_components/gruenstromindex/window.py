@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-import math
 from typing import Any
 
 from .api import ForecastHour
@@ -49,19 +48,28 @@ def find_greenest_hours(
     """Pick the hours with the highest GrünstromIndex.
 
     Candidates are the hour containing `now` and every hour that starts before
-    `now + horizon`. The duration is rounded up to whole hours. The selected
-    hours need not be consecutive: charging may pause between them. The current
-    hour counts as a full hour even when part of it has already passed.
+    `now + horizon`. Hours are taken from the highest index down until the time
+    left in them covers the duration; the current hour only counts with the
+    time remaining in it. The selected hours need not be consecutive: charging
+    may pause between them.
     """
-    needed = math.ceil(duration / timedelta(hours=1)) if duration > timedelta() else 0
     end_of_horizon = now + horizon
     candidates = [
         hour for hour in hours if hour.end > now and hour.start < end_of_horizon
     ]
     # Highest index first; on a tie the earlier hour wins.
     ranked = sorted(candidates, key=lambda hour: (-hour.gsi, hour.start))
-    selected = tuple(sorted(ranked[:needed], key=lambda hour: hour.start))
+
+    selected: list[ForecastHour] = []
+    covered = timedelta()
+    for hour in ranked:
+        if covered >= duration:
+            break
+        selected.append(hour)
+        covered += hour.end - max(hour.start, now)
+
+    selected.sort(key=lambda hour: hour.start)
     return GreenestHours(
-        hours=selected,
+        hours=tuple(selected),
         now_in_window=any(hour.contains(now) for hour in selected),
     )

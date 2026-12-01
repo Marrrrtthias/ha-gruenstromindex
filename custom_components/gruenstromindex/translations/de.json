@@ -21,7 +21,7 @@
           "api_token": "Optional, aber empfohlen. Leer lassen, um ohne Token abzufragen.",
           "zip_code": "Deutsche Postleitzahl, für die die Prognose gilt."
         },
-        "description": "Ändere die Postleitzahl oder den Token.\n\n**Token:** Der Anbieter stellt Abfragen ohne Token schrittweise ein. Erstelle einen kostenlosen Token unter [console.corrently.io]({token_url}) und trage ihn unten ein."
+        "description": "Ändere die Postleitzahl oder den Token.\n\n**Token:** Der Anbieter hat angekündigt, Abfragen ohne Token einzustellen. Erstelle einen kostenlosen Token unter [console.corrently.io]({token_url}) und trage ihn unten ein."
       },
       "user": {
         "data": {
@@ -32,7 +32,7 @@
           "api_token": "Optional, aber empfohlen. Leer lassen, um ohne Token abzufragen.",
           "zip_code": "Deutsche Postleitzahl, für die die Prognose gilt."
         },
-        "description": "Der GrünstromIndex sagt stundengenau für etwa drei Tage voraus, wie viel Ökostrom im Netz an einer Postleitzahl fließt.\n\n**Token:** Der Anbieter stellt Abfragen ohne Token schrittweise ein. Erstelle einen kostenlosen Token unter [console.corrently.io]({token_url}) und trage ihn unten ein."
+        "description": "Der GrünstromIndex sagt stundengenau für etwa drei Tage voraus, wie viel Ökostrom im Netz an einer Postleitzahl fließt.\n\n**Token:** Der Anbieter hat angekündigt, Abfragen ohne Token einzustellen. Erstelle einen kostenlosen Token unter [console.corrently.io]({token_url}) und trage ihn unten ein."
       }
     }
   },
@@ -63,7 +63,7 @@
           "name": "Postleitzahl"
         },
         "duration": {
-          "description": "Wie lange der Verbraucher laufen muss, z. B. die Ladedauer eines Autos. Wird auf volle Stunden aufgerundet.",
+          "description": "Wie lange der Verbraucher laufen muss, z. B. die Ladedauer eines Autos.",
           "name": "Dauer"
         },
         "horizon": {

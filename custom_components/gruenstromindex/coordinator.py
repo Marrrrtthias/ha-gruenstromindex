@@ -41,6 +41,10 @@ class GruenstromIndexCoordinator(DataUpdateCoordinator[Forecast]):
             config_entry.data.get(CONF_API_TOKEN),
         )
         self._unsub_hourly: CALLBACK_TYPE | None = None
+        self.last_fetched: datetime | None = None
+        """When the forecast in `data` was fetched."""
+        self.last_error: str | None = None
+        """Error of the latest refresh, None if it succeeded."""
 
     @override
     async def _async_setup(self) -> None:
@@ -65,10 +69,12 @@ class GruenstromIndexCoordinator(DataUpdateCoordinator[Forecast]):
     @override
     async def _async_update_data(self) -> Forecast:
         try:
-            return await self.client.async_get_forecast()
+            forecast = await self.client.async_get_forecast()
         except GruenstromIndexError as err:
+            self.last_error = str(err)
             # A forecast reaches days ahead, so a failed refresh is no reason
-            # to drop data that still covers the current hour.
+            # to drop data that still covers the current hour. The failure
+            # stays visible in last_error, in diagnostics and as an attribute.
             if self.data is not None and self.data.hour_at(dt_util.utcnow()):
                 LOGGER.warning(
                     "Could not refresh the GrünstromIndex forecast, keeping the "
@@ -81,3 +87,6 @@ class GruenstromIndexCoordinator(DataUpdateCoordinator[Forecast]):
                 translation_key="update_failed",
                 translation_placeholders={"error": str(err)},
             ) from err
+        self.last_fetched = dt_util.utcnow()
+        self.last_error = None
+        return forecast

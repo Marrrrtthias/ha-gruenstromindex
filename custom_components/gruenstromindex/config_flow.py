@@ -41,6 +41,11 @@ def _schema(defaults: dict[str, Any]) -> probatio.Schema:
     )
 
 
+def _title(forecast: Forecast) -> str:
+    title = f"GrünstromIndex {forecast.zip_code}"
+    return f"{title} {forecast.city}" if forecast.city else title
+
+
 def _clean(user_input: dict[str, Any]) -> dict[str, Any]:
     data = {CONF_ZIP_CODE: user_input[CONF_ZIP_CODE].strip()}
     if token := (user_input.get(CONF_API_TOKEN) or "").strip():
@@ -87,10 +92,7 @@ class GruenstromIndexConfigFlow(ConfigFlow, domain=DOMAIN):
             self._abort_if_unique_id_configured()
             forecast, errors = await self._async_validate(data)
             if forecast is not None:
-                title = f"GrünstromIndex {data[CONF_ZIP_CODE]}"
-                if forecast.city:
-                    title = f"{title} {forecast.city}"
-                return self.async_create_entry(title=title, data=data)
+                return self.async_create_entry(title=_title(forecast), data=data)
 
         return self.async_show_form(
             step_id="user",
@@ -112,8 +114,13 @@ class GruenstromIndexConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._abort_if_unique_id_configured()
             forecast, errors = await self._async_validate(data)
             if forecast is not None:
+                # Entity unique IDs use the entry ID, so the entities keep
+                # their IDs and history when the postcode changes.
                 return self.async_update_reload_and_abort(
-                    entry, unique_id=data[CONF_ZIP_CODE], data=data
+                    entry,
+                    unique_id=data[CONF_ZIP_CODE],
+                    title=_title(forecast),
+                    data=data,
                 )
 
         return self.async_show_form(
