@@ -1,10 +1,13 @@
 # GrünstromIndex for Home Assistant
 
 A Home Assistant integration for the [GrünstromIndex](https://corrently.io/books/grunstromindex)
-by STROMDAO. For a German postcode it forecasts, hour by hour and about three days ahead,
-how much green power the grid carries. Use it to run flexible loads, such as charging an
-electric car, in the greenest hours instead of whenever power happens to be greener than
-average.
+by STROMDAO.
+
+Forecasts, hour by hour and about three days ahead,
+how much green power the grid carries, for a german postcode (PLZ).
+
+Use it to run flexible loads, such as charging an
+electric car, in the greenest hours.
 
 ## Installation
 
