@@ -1,0 +1,23 @@
+{
+  "entity": {
+    "sensor": {
+      "co2_g_oekostrom": {
+        "default": "mdi:molecule-co2"
+      },
+      "co2_g_standard": {
+        "default": "mdi:molecule-co2"
+      },
+      "greenest_hour": {
+        "default": "mdi:clock-star-four-points-outline"
+      },
+      "gsi": {
+        "default": "mdi:leaf"
+      }
+    }
+  },
+  "services": {
+    "get_forecast": {
+      "service": "mdi:leaf-circle-outline"
+    }
+  }
+}

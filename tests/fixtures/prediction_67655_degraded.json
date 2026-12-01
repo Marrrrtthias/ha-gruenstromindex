@@ -1,0 +1,19 @@
+{
+  "degraded": true,
+  "reason": "gsi_forecast_unavailable",
+  "forecast": [],
+  "data": [],
+  "location": {},
+  "input": {
+    "zip": "67655",
+    "plz": "67655",
+    "key": "alternativ_67655"
+  },
+  "provisioning": {
+    "warning": "Deprecation of usage without token! Get your token at https://console.corrently.io/ .",
+    "source": "CloudFlare-IP",
+    "license": "CC BY-NC-SA 4.0 ( https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.en )",
+    "tier": "authenticated",
+    "info": "Anonmous access"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "This postcode is already configured.",
+      "reconfigure_successful": "Re-configuration was successful."
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the GrünstromIndex API.",
+      "invalid_auth": "The token was rejected.",
+      "invalid_zip_code": "Enter a German postcode with five digits.",
+      "no_data": "The GrünstromIndex has no forecast for this postcode.",
+      "unknown": "Unexpected error."
+    },
+    "step": {
+      "reconfigure": {
+        "data": {
+          "api_token": "Token (optional)",
+          "zip_code": "Postcode"
+        },
+        "data_description": {
+          "api_token": "Corrently token for higher request limits. Get one at {token_url}.",
+          "zip_code": "German postcode the forecast is made for."
+        }
+      },
+      "user": {
+        "data": {
+          "api_token": "Token (optional)",
+          "zip_code": "Postcode"
+        },
+        "data_description": {
+          "api_token": "Corrently token for higher request limits. Get one at {token_url}.",
+          "zip_code": "German postcode the forecast is made for."
+        },
+        "description": "The GrünstromIndex forecasts how much green power the grid carries at a postcode, hour by hour, about three days ahead."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "co2_g_oekostrom": {
+        "name": "CO2 green power tariff"
+      },
+      "co2_g_standard": {
+        "name": "CO2 standard power"
+      },
+      "greenest_hour": {
+        "name": "Greenest hour"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Could not fetch the GrünstromIndex forecast: {error}"
+    }
+  },
+  "services": {
+    "get_forecast": {
+      "description": "Returns the hourly forecast and, given a charging duration, the greenest hours to run a load.",
+      "fields": {
+        "config_entry": {
+          "description": "The postcode to use. Can be left out when only one is configured.",
+          "name": "Postcode"
+        },
+        "duration": {
+          "description": "How long the load needs to run, e.g. a car's charging time. Rounded up to whole hours.",
+          "name": "Duration"
+        },
+        "horizon": {
+          "description": "How far ahead to look for the greenest hours (1 to 96 hours).",
+          "name": "Horizon"
+        }
+      },
+      "name": "Get forecast"
+    }
+  }
+}

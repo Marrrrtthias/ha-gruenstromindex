@@ -1,0 +1,13 @@
+{
+  "domain": "gruenstromindex",
+  "name": "GrünstromIndex",
+  "codeowners": ["@Marrrrtthias"],
+  "config_flow": true,
+  "dependencies": ["diagnostics"],
+  "documentation": "https://github.com/Marrrrtthias/ha-gruenstromindex",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Marrrrtthias/ha-gruenstromindex/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

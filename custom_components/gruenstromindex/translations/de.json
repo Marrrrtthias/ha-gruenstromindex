@@ -1,0 +1,76 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Diese Postleitzahl ist bereits eingerichtet.",
+      "reconfigure_successful": "Die Neukonfiguration war erfolgreich."
+    },
+    "error": {
+      "cannot_connect": "Die GrünstromIndex-API ist nicht erreichbar.",
+      "invalid_auth": "Der Token wurde abgelehnt.",
+      "invalid_zip_code": "Gib eine fünfstellige deutsche Postleitzahl ein.",
+      "no_data": "Für diese Postleitzahl hat der GrünstromIndex keine Prognose.",
+      "unknown": "Unerwarteter Fehler."
+    },
+    "step": {
+      "reconfigure": {
+        "data": {
+          "api_token": "Token (optional)",
+          "zip_code": "Postleitzahl"
+        },
+        "data_description": {
+          "api_token": "Corrently-Token für höhere Abfragegrenzen. Erhältlich unter {token_url}.",
+          "zip_code": "Deutsche Postleitzahl, für die die Prognose gilt."
+        }
+      },
+      "user": {
+        "data": {
+          "api_token": "Token (optional)",
+          "zip_code": "Postleitzahl"
+        },
+        "data_description": {
+          "api_token": "Corrently-Token für höhere Abfragegrenzen. Erhältlich unter {token_url}.",
+          "zip_code": "Deutsche Postleitzahl, für die die Prognose gilt."
+        },
+        "description": "Der GrünstromIndex sagt stundengenau für etwa drei Tage voraus, wie viel Ökostrom im Netz an einer Postleitzahl fließt."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "co2_g_oekostrom": {
+        "name": "CO2 Ökostromtarif"
+      },
+      "co2_g_standard": {
+        "name": "CO2 Standardstrom"
+      },
+      "greenest_hour": {
+        "name": "Grünste Stunde"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Die GrünstromIndex-Prognose konnte nicht abgerufen werden: {error}"
+    }
+  },
+  "services": {
+    "get_forecast": {
+      "description": "Liefert die stündliche Prognose und, mit einer Laufzeit, die grünsten Stunden für einen Verbraucher.",
+      "fields": {
+        "config_entry": {
+          "description": "Die zu verwendende Postleitzahl. Kann weggelassen werden, wenn nur eine eingerichtet ist.",
+          "name": "Postleitzahl"
+        },
+        "duration": {
+          "description": "Wie lange der Verbraucher laufen muss, z. B. die Ladedauer eines Autos. Wird auf volle Stunden aufgerundet.",
+          "name": "Dauer"
+        },
+        "horizon": {
+          "description": "Wie weit nach den grünsten Stunden vorausgeschaut wird (1 bis 96 Stunden).",
+          "name": "Zeitraum"
+        }
+      },
+      "name": "Prognose abrufen"
+    }
+  }
+}
