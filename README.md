@@ -29,9 +29,7 @@ Home Assistant configuration and restart Home Assistant.
 
 ## Configuration
 
-[![Open your Home Assistant instance and start setting up GrünstromIndex.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=gruenstromindex)
-
-Or open **Settings** > **Devices & services** > **Add integration** > **GrünstromIndex**.
+**Settings** > **Devices & services** > **Add integration** > **GrünstromIndex**.
 
 | Field | Description |
 |-------|-------------|
