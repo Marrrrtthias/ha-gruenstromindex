@@ -18,9 +18,10 @@
           "zip_code": "Postcode"
         },
         "data_description": {
-          "api_token": "Corrently token for higher request limits. Get one at {token_url}.",
+          "api_token": "Optional, but recommended. Leave empty to request without a token.",
           "zip_code": "German postcode the forecast is made for."
-        }
+        },
+        "description": "Change the postcode or the token.\n\n**Token:** The provider is phasing out requests without a token. Create a free token at [console.corrently.io]({token_url}) and enter it below."
       },
       "user": {
         "data": {
@@ -28,10 +29,10 @@
           "zip_code": "Postcode"
         },
         "data_description": {
-          "api_token": "Corrently token for higher request limits. Get one at {token_url}.",
+          "api_token": "Optional, but recommended. Leave empty to request without a token.",
           "zip_code": "German postcode the forecast is made for."
         },
-        "description": "The GrünstromIndex forecasts how much green power the grid carries at a postcode, hour by hour, about three days ahead."
+        "description": "The GrünstromIndex forecasts how much green power the grid carries at a postcode, hour by hour, about three days ahead.\n\n**Token:** The provider is phasing out requests without a token. Create a free token at [console.corrently.io]({token_url}) and enter it below."
       }
     }
   },
@@ -54,8 +55,8 @@
     }
   },
   "services": {
-    "get_forecast": {
-      "description": "Returns the hourly forecast and, given a charging duration, the greenest hours to run a load.",
+    "get_best_hours": {
+      "description": "Returns the hours with the most green power within a horizon, for a load that needs to run for a given duration.",
       "fields": {
         "config_entry": {
           "description": "The postcode to use. Can be left out when only one is configured.",
@@ -66,11 +67,11 @@
           "name": "Duration"
         },
         "horizon": {
-          "description": "How far ahead to look for the greenest hours (1 to 96 hours).",
+          "description": "How far ahead to look, 1 to 96 hours. Default: 24 hours.",
           "name": "Horizon"
         }
       },
-      "name": "Get forecast"
+      "name": "Get best hours"
     }
   }
 }

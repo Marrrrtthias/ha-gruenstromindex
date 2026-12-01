@@ -12,6 +12,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 )
 
 from custom_components.gruenstromindex.api import API_URL
+from custom_components.gruenstromindex.config_flow import TOKEN_URL
 from custom_components.gruenstromindex.const import CONF_ZIP_CODE, DOMAIN
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_API_TOKEN
@@ -37,6 +38,7 @@ async def test_user_flow(hass: HomeAssistant, mock_api: AiohttpClientMocker) -> 
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {}
+    assert result["description_placeholders"] == {"token_url": TOKEN_URL}
 
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_ZIP_CODE: f" {ZIP_CODE} "}
@@ -162,6 +164,7 @@ async def test_reconfigure_adds_token(
     mock_config_entry.add_to_hass(hass)
     result = await mock_config_entry.start_reconfigure_flow(hass)
     assert result["type"] is FlowResultType.FORM
+    assert result["description_placeholders"] == {"token_url": TOKEN_URL}
 
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_ZIP_CODE: ZIP_CODE, CONF_API_TOKEN: "secret"}
@@ -190,3 +193,26 @@ async def test_reconfigure_removes_token(
 
     assert result["reason"] == "reconfigure_successful"
     assert entry.data == {CONF_ZIP_CODE: ZIP_CODE}
+
+
+async def test_reconfigure_to_configured_zip_code(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    """Switching to a postcode another entry already uses is refused."""
+    mock_config_entry.add_to_hass(hass)
+    other = MockConfigEntry(
+        domain=DOMAIN, unique_id="71254", data={CONF_ZIP_CODE: "71254"}
+    )
+    other.add_to_hass(hass)
+    result = await other.start_reconfigure_flow(hass)
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_ZIP_CODE: ZIP_CODE}
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert other.data == {CONF_ZIP_CODE: "71254"}
+    assert aioclient_mock.call_count == 0

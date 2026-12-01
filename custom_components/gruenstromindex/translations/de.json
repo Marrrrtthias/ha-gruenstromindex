@@ -18,9 +18,10 @@
           "zip_code": "Postleitzahl"
         },
         "data_description": {
-          "api_token": "Corrently-Token für höhere Abfragegrenzen. Erhältlich unter {token_url}.",
+          "api_token": "Optional, aber empfohlen. Leer lassen, um ohne Token abzufragen.",
           "zip_code": "Deutsche Postleitzahl, für die die Prognose gilt."
-        }
+        },
+        "description": "Ändere die Postleitzahl oder den Token.\n\n**Token:** Der Anbieter stellt Abfragen ohne Token schrittweise ein. Erstelle einen kostenlosen Token unter [console.corrently.io]({token_url}) und trage ihn unten ein."
       },
       "user": {
         "data": {
@@ -28,10 +29,10 @@
           "zip_code": "Postleitzahl"
         },
         "data_description": {
-          "api_token": "Corrently-Token für höhere Abfragegrenzen. Erhältlich unter {token_url}.",
+          "api_token": "Optional, aber empfohlen. Leer lassen, um ohne Token abzufragen.",
           "zip_code": "Deutsche Postleitzahl, für die die Prognose gilt."
         },
-        "description": "Der GrünstromIndex sagt stundengenau für etwa drei Tage voraus, wie viel Ökostrom im Netz an einer Postleitzahl fließt."
+        "description": "Der GrünstromIndex sagt stundengenau für etwa drei Tage voraus, wie viel Ökostrom im Netz an einer Postleitzahl fließt.\n\n**Token:** Der Anbieter stellt Abfragen ohne Token schrittweise ein. Erstelle einen kostenlosen Token unter [console.corrently.io]({token_url}) und trage ihn unten ein."
       }
     }
   },
@@ -54,8 +55,8 @@
     }
   },
   "services": {
-    "get_forecast": {
-      "description": "Liefert die stündliche Prognose und, mit einer Laufzeit, die grünsten Stunden für einen Verbraucher.",
+    "get_best_hours": {
+      "description": "Liefert die Stunden mit dem meisten Ökostrom innerhalb eines Zeitraums, für einen Verbraucher mit einer bestimmten Laufzeit.",
       "fields": {
         "config_entry": {
           "description": "Die zu verwendende Postleitzahl. Kann weggelassen werden, wenn nur eine eingerichtet ist.",
@@ -66,11 +67,11 @@
           "name": "Dauer"
         },
         "horizon": {
-          "description": "Wie weit nach den grünsten Stunden vorausgeschaut wird (1 bis 96 Stunden).",
+          "description": "Wie weit vorausgeschaut wird, 1 bis 96 Stunden. Standard: 24 Stunden.",
           "name": "Zeitraum"
         }
       },
-      "name": "Prognose abrufen"
+      "name": "Beste Stunden abrufen"
     }
   }
 }

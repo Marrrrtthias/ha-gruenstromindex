@@ -16,7 +16,7 @@
     }
   },
   "services": {
-    "get_forecast": {
+    "get_best_hours": {
       "service": "mdi:leaf-circle-outline"
     }
   }

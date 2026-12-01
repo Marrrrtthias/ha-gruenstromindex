@@ -26,7 +26,7 @@ Home Assistant configuration and restart Home Assistant.
 | Field | Description |
 |-------|-------------|
 | Postcode | German postcode with five digits. |
-| Token (optional) | A [Corrently](https://console.corrently.io/) token for higher request limits. |
+| Token (optional) | A free token from [console.corrently.io](https://console.corrently.io/). Recommended: the provider is phasing out requests without a token. The setup dialog links there too. |
 
 Postcode and token can be changed later with **Reconfigure**. Each postcode is its own entry.
 
@@ -42,44 +42,44 @@ forecast for as long as that still covers the current hour.
 | CO2 green power tariff | CO2 emissions of a green power tariff in the current hour. Disabled by default. |
 | Greenest hour | Start of the greenest hour within the next 24 hours. |
 
-## Action `gruenstromindex.get_forecast`
+## Action `gruenstromindex.get_best_hours`
 
-Returns the hourly forecast and, given a duration, the greenest hours to run a load. It
-answers from the forecast already fetched, so automations can call it as often as they like
-without causing API requests.
+Returns the greenest hours to run a load that needs a given duration. It answers from the
+forecast already fetched, so automations can call it as often as they like without causing
+API requests. The full forecast is available in the `forecast` attribute of the
+GrünstromIndex sensor.
 
 | Field | Description |
 |-------|-------------|
-| `config_entry` | The postcode entry. Can be left out when only one is configured. |
-| `duration` | How long the load needs to run. Rounded up to whole hours. |
+| `duration` | Required. How long the load needs to run. Rounded up to whole hours. |
 | `horizon` | How far ahead to look, 1 to 96 hours. Default: 24 hours. |
+| `config_entry` | The postcode entry. Can be left out when only one is configured. |
 
-The greenest hours are the `duration` hours with the highest index that start within the
+The best hours are the `duration` hours with the highest index that start within the
 horizon, counting the current hour. They need not be consecutive. On a tie the earlier hour
 wins. The current hour counts as a full hour even when part of it has passed.
 
-Response:
+Response for a duration of 90 minutes:
 
 ```yaml
 zip_code: "67655"
-forecast:
-  - start: "2026-12-01T12:00:00+00:00"
-    end: "2026-12-01T13:00:00+00:00"
-    gsi: 75.0
-    co2_g_standard: 107
-    co2_g_oekostrom: 20
-  # ...
-greenest_hours:            # only with a duration
-  now_in_window: false     # true if the current hour is one of the greenest hours
-  start: "2026-12-02T11:00:00+00:00"
-  average_gsi: 86.5
-  hours: [...]
+now_in_window: false     # true if the current hour is one of the best hours
+start: "2026-12-02T11:00:00+00:00"
+average_gsi: 86.5
+hours:
+  - start: "2026-12-02T11:00:00+00:00"
+    end: "2026-12-02T12:00:00+00:00"
+    gsi: 86.5
+    co2_g_standard: 72
+    co2_g_oekostrom: 13
+  - start: "2026-12-02T12:00:00+00:00"
+    # ...
 ```
 
 ### Example: charge the car in the greenest hours
 
 ```yaml
-- action: gruenstromindex.get_forecast
+- action: gruenstromindex.get_best_hours
   data:
     duration:
       minutes: "{{ states('sensor.car_estimated_charge_duration') | int(0) }}"
@@ -87,7 +87,7 @@ greenest_hours:            # only with a duration
       hours: 12
   response_variable: gsi
 - if:
-    - "{{ gsi.greenest_hours.now_in_window }}"
+    - "{{ gsi.now_in_window }}"
   then:
     - action: switch.turn_on
       target:
@@ -103,8 +103,7 @@ greenest_hours:            # only with a duration
 Forecast data is provided by STROMDAO GmbH under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) and its
 [fair use policy](https://corrently.io/books/stromdao-gmbh/page/fair-use-policy): free for
-non-commercial use. The API announces that usage without a token is deprecated; add a token
-if requests start to fail.
+non-commercial use.
 
 The code of this integration is licensed under the MIT licence.
 
