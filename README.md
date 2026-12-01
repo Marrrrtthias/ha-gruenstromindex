@@ -13,6 +13,11 @@ electric car, in the greenest hours.
 
 ### Home Assistant Marketplace (HACS)
 
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Marrrrtthias&repository=ha-gruenstromindex&category=integration)
+
+The button opens this repository in the Marketplace of your Home Assistant (in HACS before
+2026.11). Install **GrünstromIndex** there and restart Home Assistant. Or add it by hand:
+
 1. Open **Settings** > **Marketplace** and choose **Add from link**.
 2. Enter `https://github.com/Marrrrtthias/ha-gruenstromindex`, category **Integration**.
 3. Install **GrünstromIndex** and restart Home Assistant.
@@ -24,7 +29,9 @@ Home Assistant configuration and restart Home Assistant.
 
 ## Configuration
 
-**Settings** > **Devices & services** > **Add integration** > **GrünstromIndex**.
+[![Open your Home Assistant instance and start setting up GrünstromIndex.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=gruenstromindex)
+
+Or open **Settings** > **Devices & services** > **Add integration** > **GrünstromIndex**.
 
 | Field | Description |
 |-------|-------------|
