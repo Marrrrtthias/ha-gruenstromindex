@@ -1,6 +1,6 @@
 # GrünstromIndex for Home Assistant
 
-A Home Assistant integration for the [GrünstromIndex](https://corrently.io/books/grunstromindex)
+A Home Assistant integration for the [GrünstromIndex](https://gruenstromindex.de)
 by STROMDAO.
 
 Forecasts, hour by hour and about three days ahead,
